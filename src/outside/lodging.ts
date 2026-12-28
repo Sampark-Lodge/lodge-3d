@@ -2,7 +2,7 @@
 import type { Kit, Site } from '../kit'
 import { BRIDGE, LODGING as L } from '../layout'
 import { M } from '../materials'
-import { box, rod, O, type Colour, type P } from './common'
+import { box, rod, O, type Colour, type P, pipe as tube } from './common'
 
 type Face = 'w' | 'e' | 's' | 'n'
 /** A point on a wall face: u runs along the wall (n on w/e, x on s/n), o stands out from it, h up. */
@@ -88,7 +88,7 @@ export function lodging(s: Site) {
   window(k, 'w', x0, { u: 31.6, h: 4.1, w: 0.55, t: 5.0 })
   const vent = (u: number, h: number) => { const a: P = [x0 - 0.012, u, h], b: P = [x0, u, h]; rod(k, 'dark', a, b, 0.14, 10, 0.14); box(k, 'dark', x0 - 0.01, x0, u - 0.09, u + 0.09, h - 0.09, h + 0.09) }
   vent(26.6, 2.2)
-  const pipe = (a: P, b: P, r = 0.05) => rod(k, 'pipe', a, b, r, 6)
+  const pipe = (a: P, b: P, r = 0.05) => tube(k, 'pipe', [a, b], r, 7)
   pipe([x0 - 0.1, 23.6, 0.42], [x0 - 0.1, 32.2, 0.42], 0.07)
   pipe([x0 - 0.16, 26, 0.18], [x0 - 0.16, 32.2, 0.18], 0.06)
   for (const [n, t] of [[23.55, 4.4], [23.8, 3.2], [30.6, 6], [31.0, 4.0]]) pipe([x0 - 0.06, n, 0.3], [x0 - 0.06, n, t], 0.04)

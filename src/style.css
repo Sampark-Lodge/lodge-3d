@@ -25,14 +25,13 @@ h1{margin:0;font-size:46px;line-height:1.2;font-weight:400;color:var(--sign)}hea
 #card{position:fixed;left:24px;bottom:80px;width:330px;background:var(--panel);border-top:4px solid var(--gold);padding:18px}
 #card h2{margin:0 48px 6px 0;font-size:27px;line-height:1.2;font-weight:400;color:var(--sign)}#card p{margin:0 0 14px;line-height:1.5}
 #close{position:absolute;right:6px;top:8px;width:44px;padding:0;font-size:24px}
-.main,.main:hover,#exit,#exit:hover,#big button{background:var(--gold);color:var(--ink)}.main{width:100%}.main:hover,#exit:hover{background:#ffd75e}
+.main,.main:hover,#exit,#exit:hover{background:var(--gold);color:var(--ink)}.main{width:100%}.main:hover,#exit:hover{background:#ffd75e}
 #walkbar{position:fixed;left:50%;top:calc(12px + env(safe-area-inset-top));transform:translateX(-50%);display:flex;flex-wrap:wrap;justify-content:center;align-items:center;background:var(--panel);border-top:2px solid var(--gold);width:max-content;max-width:calc(100vw - 20px)}
 #where{padding:0 18px}#road{border-left:1px solid #00000025}
 #stick{position:fixed;left:28px;bottom:calc(36px + env(safe-area-inset-bottom));width:120px;height:120px;border-radius:50%;background:var(--panel);border:2px solid var(--gold);touch-action:none}
 #stick i{position:absolute;left:35px;top:35px;width:46px;height:46px;border-radius:50%;background:var(--gold)}
 #hint{position:fixed;left:50%;bottom:40px;transform:translateX(-50%);margin:0;background:var(--panel);padding:8px 14px;font-size:15px;pointer-events:none;white-space:nowrap}
 #note{position:fixed;right:16px;bottom:62px;margin:0;font-size:13px;pointer-events:none;text-shadow:0 0 4px #fff,0 0 2px #fff}
-#big{border:0;padding:10px;background:#fff;max-width:min(1100px,94vw)}#big img{display:block;max-width:100%;max-height:78vh;margin-bottom:8px}#big figure{margin:0}#big figcaption{margin:0 0 8px;font-size:16px}#big form{display:flex;gap:6px}#big::backdrop{background:#2a1d10c0}
 #loading{position:fixed;inset:0;display:grid;place-items:center;background:#fff;color:var(--sign);font-size:27px;transition:opacity .4s}
 body.walking #reach,body.walking header,body.walking #tools,body.walking #areas,body.walking #note,body.walking #card{display:none}
 @media(max-width:700px){header{left:12px;top:calc(var(--reach,0px) + 8px)}h1{font-size:33px}header p{font-size:14px}#tools{right:10px;top:calc(var(--reach,0px) + 8px);flex-direction:column}#tools button{font-size:15px;padding:0 12px;text-align:right}#areas{justify-content:flex-start;padding:0 0 env(safe-area-inset-bottom)}#areas button{padding:0 14px}#card{left:10px;right:10px;width:auto;bottom:calc(64px + env(safe-area-inset-bottom));padding:8px 12px 10px;border-top-width:3px;display:grid;grid-template-columns:1fr auto;column-gap:12px;align-items:end}#card h2{grid-column:1/3;margin:0 36px 2px 0;font-size:20px}#card p{margin:0;font-size:14px;line-height:1.35}#card .main{width:auto;font-size:15px}#close{right:0;top:0;font-size:20px}#note{right:auto;left:12px;bottom:62px;font-size:12px}#hint{bottom:12px;left:auto;right:12px;transform:none;white-space:normal;max-width:46vw}#card:not([hidden])~#note{display:none}}

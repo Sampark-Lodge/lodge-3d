@@ -8,8 +8,8 @@ try {
     p.on('pageerror', (e) => errors.push(e.message)); p.on('response', (r) => r.status() >= 400 && errors.push(r.status() + ' ' + r.url()))
     await p.goto(URL); await p.waitForFunction(() => window.lodge && document.querySelectorAll('#areas button').length === 7, null, { timeout: 40000 }); console.log(kind, 'ready after', Date.now() - t, 'ms')
     await p.waitForTimeout(2500); await p.screenshot({ path: `.shots/ui/live-${kind}.jpg`, type: 'jpeg', quality: 85, timeout: 30000 })
-    await p.locator('#film').click(); await p.waitForFunction(() => document.querySelector('#big img').naturalWidth > 0, null, { timeout: 20000 }); ok(true, `${kind}: realistic picture opens`)
-    await p.locator('#big button', { hasText: 'Close' }).click()
+    ok(await p.locator('#reach b').count() === 10 && await p.locator('#film, img').count() === 0, `${kind}: travel times, no pictures`)
+    await p.locator('#areas button', { hasText: 'Garden' }).click(); await p.waitForTimeout(3500); ok(await p.locator('#walk').isVisible(), `${kind}: section opens`); await p.screenshot({ path: `.shots/ui/live-${kind}-garden.jpg`, type: 'jpeg', quality: 85 })
     ok((await p.request.get(URL + 'light.bin')).ok(), `${kind}: baked light is there`); ok((await p.request.get(URL + 'photos/' + 'x.jpg')).status() === 404, `${kind}: missing files are reported as missing`)
     ok(!errors.length, `${kind}: no errors ${errors.slice(0, 3)}`); await p.close()
   }

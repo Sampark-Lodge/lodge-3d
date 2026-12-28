@@ -1,6 +1,6 @@
 import * as THREE from 'three'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
-import { AREAS, FILMS, type Area } from './areas'
+import { AREAS, type Area } from './areas'
 import { REACH } from './reach'
 import { small, touch, weak } from './device'
 import { Kit, at, type Site } from './kit'
@@ -185,16 +185,6 @@ const menu = AREAS.map((a) => {
   const b = document.createElement('button'); b.textContent = a.name; b.setAttribute('aria-pressed', 'false'); b.onclick = () => open(a); $('#areas').append(b)
   return { a, b }
 })
-/** The ray-traced pictures, shown large one after another. */
-let shown = 0
-function showFilm(i: number) {
-  shown = (i + FILMS.length) % FILMS.length
-  const f = FILMS[shown], img = $<HTMLImageElement>('#big img'); img.src = `film/${f.id}.jpg`; img.alt = $('#big figcaption').textContent = `${f.text} (computer picture)`
-  if (!$<HTMLDialogElement>('#big').open) $<HTMLDialogElement>('#big').showModal()
-}
-$('#before').onclick = () => showFilm(shown - 1); $('#next').onclick = () => showFilm(shown + 1)
-$('#big').addEventListener('keydown', (e) => { if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') showFilm(shown + (e.key === 'ArrowLeft' ? -1 : 1)) })
-$('#film').onclick = () => showFilm(0)
 function choose(a: Area | null) {
   area = a; openRoad(a?.id === 'parking')
   $('#turn').textContent = turning && !a ? 'Stop turning' : 'Turn slowly'
@@ -345,7 +335,7 @@ size(); home(true); turn(turning); setLight(); frame()
 $('#loading').style.opacity = '0'; setTimeout(() => $('#loading').remove(), 450)
 
 // For checking pictures and tests
-Object.assign(window, { lodge: { films: FILMS.length, pipe, baked: () => !!baked,
+Object.assign(window, { lodge: { pipe, baked: () => !!baked,
   view(p: [number, number, number], q: [number, number, number], roofOn = true, fov = 50) { held = walking = false; expose(); flight = null; turn(false); lift(!roofOn); camera.fov = fov; camera.updateProjectionMatrix(); camera.position.copy(at(...p)); orbit.target.copy(at(...q)); orbit.minDistance = 0; orbit.maxPolarAngle = Math.PI; orbit.update(); draw() },
   walk: (id: string) => { const a = AREAS.find((x) => x.id === id)!; choose(a); startWalk(a) },
   still: (n: number, o: Partial<Shot> = {}) => { held = true; pipe!.size(); const g = renderer.getContext(); for (let i = 0; i < n; i++) { pipe!.refine({ ...shot(1), ...o }); renderer.setRenderTarget(null); g.readPixels(0, 0, 1, 1, g.RGBA, g.UNSIGNED_BYTE, new Uint8Array(4)) } }, stand: (x: number, n: number, h: number, yaw: number, pitch: number) => { walking = true; held = false; expose(); Object.assign(me, { x, n, h, yaw, pitch }); step(0); camera.position.y = h; camera.updateMatrixWorld() }, dump: (r: boolean) => import('./render/dump').then((m) => m.dump(scene, [base, roof, far, road.group], r, skies[0].seen ?? hdrSky(sunDir), sunDir, sunLight(sunDir.y))),

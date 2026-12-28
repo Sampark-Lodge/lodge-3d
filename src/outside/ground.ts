@@ -30,9 +30,8 @@ export function ground(s: Site) {
   const stones: [number, number][] = [[3.2, 30.3], [4.2, 30.9], [5.2, 31.35], [6.25, 31.7], [7.3, 32.15], [8.3, 32.7], [9.05, 33.3]]
   for (const [x, n] of stones) tint(k, 'stone', new THREE.CylinderGeometry(0.29, 0.3, 0.05, 12).translate(x, 0.0, -n))
   lightBar(s)
-  // green hose lying in the grass
-  const hose: [number, number][] = [[9.4, 27], [7.6, 27.8], [6.4, 29.2], [5.1, 29], [3.6, 27.6], [2, 28.4], [0.5, 28.1]]
-  for (let i = 1; i < hose.length; i++) rod(k, 'trunk', [...hose[i - 1], 0.015], [...hose[i], 0.015], 0.012, 4)
+  // garden hose, coiled up by the lodging wall
+  for (const [i, r] of [0.3, 0.27, 0.31, 0.28].entries()) tint(k, 'trunk', new THREE.TorusGeometry(r, 0.014, 4, 20).rotateX(Math.PI / 2).translate(8.95 + i * 0.008, 0.02 + i * 0.026, -25))
   pots(k)
   if (!weak) lawn(k, 0, 9, 23.5, 33.5, 480, 0.075)
 }
@@ -82,10 +81,12 @@ function pots(k: Kit) {
 }
 function placePots(k: Kit, marigold: Model, croton: Model, palm: Model, bush: Model, r: () => number) {
   const spots = (list: [number, number, number?][]): Spot[] => list.map(([x, n, s]) => ({ x, n, scale: s ?? 1, turn: r() * 6 }))
-  k.copies(marigold, spots([[5.6, 29.6], [6.1, 30.1], [6.5, 29.5, 0.85], [5.4, 30.4, 0.9], [6.8, 30.3, 1.1], [3.0, 29.4, 0.7]]))
-  k.copies(croton, spots([[3.3, 28.7], [3.8, 29.0, 1.3], [3.5, 28.2, 0.8], [2.8, 28.9, 0.6]]))
-  k.copies(palm, spots([[4.3, 33.3, 1.2], [5.2, 33.4], [5.9, 30.8, 0.7]]))
-  k.copies(bush, spots([[8.7, 33.3, 1.25], [6.3, 30.6, 0.75], [5.9, 29.2, 0.65]]))
+  // Owner's wish: along the walls, the middle of the lawn free. Back wall x = 1.9 to 7.3, lodging wall n = 26 to 31.4, two by the road wall; gates and stepping stones stay clear
+  const back = 33.3, side = 8.8
+  k.copies(marigold, spots([[2.8, back], [6.4, back], [side, 26.9], [side, 28.7], [side, 30.5], [0.75, 30.9]]))
+  k.copies(croton, spots([[3.7, back, 1.1], [5.5, back, 1.1], [side, 27.8], [side, 29.6]]))
+  k.copies(palm, spots([[1.9, back, 1.15], [7.3, back, 1.15], [0.75, 31.7]]))
+  k.copies(bush, spots([[4.6, back, 1.15], [side, 26], [side, 31.4]]))
 }
 
 /** The same plants with real leaves. */

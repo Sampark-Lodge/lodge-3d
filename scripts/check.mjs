@@ -37,13 +37,8 @@ try {
     const names = await p.locator('#areas button').allTextContents(); ok(names.length === 7, `${kind}: seven areas`)
     await p.locator('#areas button', { hasText: 'Reception' }).click(); await p.waitForTimeout(3500)
     await p.screenshot({ path: `.shots/ui/${kind}-reception.jpg`, type: 'jpeg', quality: 85 })
-    ok(await p.locator('#labels, #card img').count() === 0, `${kind}: no tags on the building, no pictures in the card`)
+    ok(await p.locator('#labels, img, dialog').count() === 0, `${kind}: no tags on the building, no pictures`)
     const card = await p.locator('#card').boundingBox(); ok(await p.locator('#walk').isVisible() && card.height < (kind === 'phone' ? 130 : 260), `${kind}: small card with Walk inside`, `${Math.round(card.width)} x ${Math.round(card.height)}`)
-    if (kind === 'desktop') {
-      await p.locator('#film').click(); const seen = new Set()
-      const films = await p.evaluate(() => window.lodge.films); for (let i = 0; i < films; i++) { await p.waitForFunction(() => { const i = document.querySelector('#big img'); return i.complete && i.naturalWidth > 0 }, null, { timeout: 5000 }).catch(() => {}); seen.add(await p.evaluate(() => { const i = document.querySelector('#big img'); return i.naturalWidth ? i.src : '' })); if (i === 1) await p.screenshot({ path: '.shots/ui/desktop-film.jpg', type: 'jpeg', quality: 85 }); await p.locator('#next').click() }
-      ok(films > 0 && seen.size === films && !seen.has(''), 'desktop: all realistic pictures load', String(films)); await p.locator('#big button', { hasText: 'Close' }).click()
-    }
     await p.locator('#walk').click(); await p.waitForTimeout(1200)
     await p.screenshot({ path: `.shots/ui/${kind}-walk.jpg`, type: 'jpeg', quality: 85 })
     const x0 = await p.evaluate(() => window.lodge.me.x)

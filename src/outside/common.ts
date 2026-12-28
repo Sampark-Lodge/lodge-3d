@@ -49,6 +49,35 @@ export function rod(k: Kit, c: Colour, a: P, b: P, r: number, sides = 4, r2 = r)
   g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize()))
   tint(k, c, g.translate((p.x + q.x) / 2, (p.y + q.y) / 2, (p.z + q.z) / 2))
 }
+/** One unbroken pipe through all points: rounded bends with a sleeve before and after each, closed ends. */
+export function pipe(k: Kit, c: Colour, pts: P[], r: number, sides = 8, bend = r * 1.7) {
+  const p = pts.map((q) => at(...q)), rings: { o: THREE.Vector3; d: THREE.Vector3; r: number }[] = []
+  const ring = (o: THREE.Vector3, d: THREE.Vector3, w = r) => rings.push({ o: o.clone(), d: d.clone().normalize(), r: w })
+  const sleeve = (o: THREE.Vector3, d: THREE.Vector3) => { for (const [s, w] of [[-0.45, r], [-0.4, r * 1.14], [0.4, r * 1.14], [0.45, r]]) ring(o.clone().addScaledVector(d, s * r), d, w) }
+  const last = p.length - 1, way = (i: number) => p[i + 1].clone().sub(p[i]).normalize()
+  ring(p[0], way(0), 0); ring(p[0], way(0))
+  for (let i = 1; i < last; i++) {
+    const a = way(i - 1), b = way(i), cut = Math.min(bend, p[i].distanceTo(p[i - 1]) * 0.45, p[i].distanceTo(p[i + 1]) * 0.45)
+    const from = p[i].clone().addScaledVector(a, -cut), to = p[i].clone().addScaledVector(b, cut)
+    sleeve(from, a)
+    for (const t of [0.2, 0.4, 0.6, 0.8]) ring(from.clone().multiplyScalar((1 - t) ** 2).addScaledVector(p[i], 2 * t * (1 - t)).addScaledVector(to, t * t), a.clone().lerp(b, t))
+    sleeve(to, b)
+  }
+  ring(p[last], way(last - 1)); ring(p[last], way(last - 1), 0)
+  // the rings are carried along without twisting
+  const side = new THREE.Vector3(Math.abs(rings[0].d.y) > 0.9 ? 1 : 0, Math.abs(rings[0].d.y) > 0.9 ? 0 : 1, 0), pos: number[] = [], nor: number[] = [], uv: number[] = [], index: number[] = []
+  rings.forEach((q, i) => {
+    side.addScaledVector(q.d, -side.dot(q.d)).normalize(); const up = q.d.clone().cross(side)
+    for (let j = 0; j <= sides; j++) {
+      const w = j / sides * Math.PI * 2, n = side.clone().multiplyScalar(Math.cos(w)).addScaledVector(up, Math.sin(w))
+      pos.push(...q.o.clone().addScaledVector(n, q.r).toArray()); nor.push(...(q.r ? n : i ? q.d : q.d.clone().negate()).toArray()); uv.push(j / sides, i / rings.length)
+      if (i && j) { const e = i * (sides + 1) + j, f = e - sides - 1; index.push(f - 1, f, e, f - 1, e, e - 1) }
+    }
+  })
+  const g = new THREE.BufferGeometry(); g.setIndex(index)
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2))
+  tint(k, c, g)
+}
 /** Four-sided face with chosen UVs, corners in order around it. Use on two-sided materials, or order anticlockwise seen from the front. */
 export function quad(k: Kit, mat: THREE.Material, c: [P, P, P, P], uv: [number, number][]) {
   const v = c.map((p) => at(...p)), order = [0, 1, 2, 0, 2, 3]

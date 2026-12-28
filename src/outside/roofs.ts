@@ -2,7 +2,7 @@
 import type { Kit, Site } from '../kit'
 import { BRIDGE, LODGING, KITCHEN, MARRIAGE, PASSAGE, ROOF, FOODING } from '../layout'
 import { M } from '../materials'
-import { box, lace, quad, rod, tintQuad, write, type P, O } from './common'
+import { box, lace, pipe, quad, rod, tintQuad, write, type P, O } from './common'
 
 const R = ROOF, G = R.gable, H = R.high
 const line = (pts: [number, number][], n: number) => {
@@ -46,18 +46,18 @@ function sides(k: Kit) {
   // lane
   const e = R.laneEave + 0.01
   skirt(k, [-0.1, -0.1, e], [28.8, -0.1, e], [-0.34, -0.34, 2.72], [28.8, -0.34, 2.72], [0, -1])
-  rod(k, 'pipe', [-0.1, -0.16, e + 0.02], [28.8, -0.16, e + 0.02], 0.07, 6)
+  pipe(k, 'pipe', [[-0.12, -0.16, e + 0.02], [28.8, -0.16, e + 0.02]], 0.07)
   // garden end of the marriage roof
   const g = MARRIAGE.roofLow, n = MARRIAGE.n1 + 0.1
   skirt(k, [MARRIAGE.x1, n, g], [-0.1, n, g], [MARRIAGE.x1, n + 0.24, 2.72], [-0.34, n + 0.24, 2.72], [0, 1])
-  rod(k, 'pipe', [-0.1, n + 0.06, g + 0.02], [MARRIAGE.x1, n + 0.06, g + 0.02], 0.065, 6)
-  // grey down pipes: the bent one on the road corner and those on the lane
-  const bent = (pts: P[], c: 'pipe' | 'yellow' = 'pipe') => { for (let i = 1; i < pts.length; i++) rod(k, c, pts[i - 1], pts[i], 0.065, 7) }
-  bent([[-0.2, 23.95, 3.72], [-0.55, 23.95, 3.65], [-0.56, 23.6, 3.2], [-0.3, 23.5, 2.6], [-0.29, 23.5, 2.2]])
-  bent([[-0.29, 23.5, 2.2], [-0.29, 23.5, 0.1]], 'yellow')
+  // Down pipes, as in the photos: the garden gutter runs past the road corner, turns down, crosses before the blue sheet and drops to the yellow pipe on the pillar
+  const r = 0.065, q = n + 0.06
+  pipe(k, 'pipe', [[MARRIAGE.x1, q, g + 0.02], [-0.48, q, g], [-0.48, q, g - 0.28], [-0.48, 23.02, g - 0.33], [-0.48, 23.02, 2.42], [-0.29, 23.4, 2.24], [-0.29, 23.4, 2.0]], r)
+  const foot = (x: number, n: number, dx: number, dn: number) => pipe(k, 'yellow', [[x, n, 2.08], [x, n, 0.12], [x + dx, n + dn, 0.08]], r * 1.12)
+  foot(-0.29, 23.4, -0.2, 0)
   for (const x of [0.5, 8.45, 18.25, 25.45]) {
-    bent([[x, -0.16, e], [x, -0.42, e - 0.2], [x, -0.42, 2.45], [x, -0.24, 2.2]])
-    bent([[x, -0.24, 2.2], [x, -0.24, 0.05]], 'yellow')
+    pipe(k, 'pipe', [[x, -0.17, e + 0.02], [x, -0.2, e - 0.1], [x, -0.44, 2.7], [x, -0.44, 2.42], [x, -0.24, 2.24], [x, -0.24, 2.0]], r)
+    foot(x, -0.24, 0, -0.2)
   }
 }
 
