@@ -25,4 +25,5 @@ export const FILMS: { id: string; text: string; area?: string }[] = [
   { id: 'lodge', text: 'The whole lodge' }, { id: 'gates', text: 'Front with the gates' },
   { id: 'stage', text: 'Wedding stage in the reception hall', area: 'reception' }, { id: 'hall', text: 'Reception, from the main door' },
   { id: 'marriage', text: 'Marriage area with the ceremony place', area: 'marriage' }, { id: 'garden', text: 'Garden', area: 'garden' },
+  { id: 'fooding', text: 'Fooding area', area: 'fooding' }, { id: 'open', text: 'Reception with the roof lifted' },
 ]

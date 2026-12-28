@@ -2,6 +2,8 @@
 
 A 3D model of the lodge for the web: look from above, lift the roof, open an area, walk inside, switch on the night lights, open the road to the parking.
 
+**Open it: https://sampark-lodge.github.io/lodge-3d/**
+
 ![Wedding stage in the reception hall](public/film/stage.jpg)
 
 ```

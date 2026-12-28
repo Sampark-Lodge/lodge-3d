@@ -24,3 +24,5 @@ Not photographed, so guessed: inside of the lodging building (left closed), roof
 
 Checks: `npm run dev`, then `node scripts/check.mjs` (`ONLY=desktop` and `ONLY=phone` can run side by side) and
 `node scripts/shot.mjs <folder> name:x,n,h,tx,tn,th[,noroof][,fov=70]` for pictures. `npm run build` makes `dist`.
+
+Online: https://sampark-lodge.github.io/lodge-3d/ (repository Sampark-Lodge/lodge-3d, public). `bash scripts/publish.sh` builds and publishes, `node scripts/live.mjs` visits the public site. Commit with the account's no-reply address.
