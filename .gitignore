@@ -1,0 +1,8 @@
+node_modules
+dist
+test-results
+.shots
+.shots-lock*
+versions
+.claude
+*.tsbuildinfo

@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>সম্পর্ক লজ – Samparka Lodge in 3D</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path d='M2 16 16 5l14 11z' fill='%231f4fb4'/><path d='M5 16h22v11H5z' fill='%23f2dc12'/><path d='M12 19h8v8h-8z' fill='%2396231d'/></svg>">
+<link rel="stylesheet" href="/src/style.css">
+</head>
+<body>
+<canvas id="view" aria-label="3D model of the lodge"></canvas>
+<div id="labels"></div>
+<header><h1 lang="bn">সম্পর্ক লজ</h1><p>Samparka Lodge</p></header>
+<div id="tools">
+  <button id="turn">Stop turning</button>
+  <button id="roof" aria-pressed="false">Lift the roof</button>
+  <button id="evening" aria-pressed="false">Night lights</button>
+  <button id="home">Whole lodge</button>
+  <button id="film">Realistic pictures</button>
+</div>
+<section id="card" hidden>
+  <button id="close" aria-label="Close">×</button>
+  <h2></h2><p></p>
+  <div id="photos"></div>
+  <button id="rendered" hidden>See the realistic picture</button>
+  <button id="walk" class="main">Walk inside</button>
+</section>
+<nav id="areas" aria-label="Areas of the lodge"></nav>
+<div id="walkbar" hidden><span id="where"></span><button id="road">Open the road to parking</button><button id="exit">Stop walking</button></div>
+<div id="stick" hidden><i></i></div>
+<p id="hint" hidden></p>
+<dialog id="big"><figure><img alt=""><figcaption></figcaption></figure><form method="dialog"><button type="button" id="before">Previous</button><button type="button" id="next">Next</button><button>Close</button></form></dialog>
+<p id="note">Building sizes are estimated. The floating land and small town are imagined.</p>
+<div id="loading">Building the lodge…</div>
+<script type="module" src="/src/main.ts"></script>
+</body></html>
