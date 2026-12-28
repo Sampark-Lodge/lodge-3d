@@ -1,6 +1,7 @@
 import * as THREE from 'three'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
 import { AREAS, FILMS, type Area } from './areas'
+import { REACH } from './reach'
 import { small, touch, weak } from './device'
 import { Kit, at, type Site } from './kit'
 import { ROAD, onParking, onRoad, standAt } from './layout'
@@ -169,6 +170,14 @@ function openRoad(on: boolean) {
   if (on === ROAD.on) return
   ROAD.on = on; grown = on && calm ? 1 : 0; grow(); $('#road').hidden = on; draw()
 }
+
+// Ribbon at the top: how long it takes to come here
+for (const { kind, from } of REACH) {
+  const g = document.createElement('p'), k = document.createElement('span'); k.textContent = kind; g.append(k)
+  for (const [place, minutes] of from) { const i = document.createElement('span'), t = document.createElement('b'); t.textContent = `${minutes} min`; i.append(`${place} `, t); g.append(i) }
+  $('#reach div').append(g)
+}
+new ResizeObserver(() => document.body.style.setProperty('--reach', `${$('#reach').offsetHeight}px`)).observe($('#reach'))
 
 // Areas and their card
 let area: Area | null = null

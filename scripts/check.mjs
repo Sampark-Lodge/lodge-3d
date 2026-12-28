@@ -32,6 +32,8 @@ try {
     const a0 = await angle(); await p.waitForTimeout(2500); const a1 = await angle(); ok(Math.abs(a1 - a0) > 0.03, `${kind}: lodge turns`)
     await p.evaluate(() => document.querySelector('#turn').click()); await p.waitForTimeout(1500)
     const a2 = await angle(); await p.waitForTimeout(1500); ok(Math.abs(await angle() - a2) < 0.001, `${kind}: Stop turning stops it`)
+    const top = await p.evaluate(() => { const e = document.querySelector('#reach'), r = e.getBoundingClientRect(), list = e.querySelector('div'), under = Math.min(...['header', '#tools'].map((q) => document.querySelector(q).getBoundingClientRect().top)); list.scrollLeft = 1e4; const last = [...e.querySelectorAll('p span')].at(-1).getBoundingClientRect(); const all = last.right <= innerWidth && last.bottom <= r.bottom; list.scrollLeft = 0; return { places: e.querySelectorAll('b').length, height: r.height, free: under >= r.bottom, all } })
+    ok(top.places === 10 && top.free && top.all && top.height < (kind === 'phone' ? 55 : 60), `${kind}: travel times at the top, all can be seen`, JSON.stringify(top))
     const names = await p.locator('#areas button').allTextContents(); ok(names.length === 7, `${kind}: seven areas`)
     await p.locator('#areas button', { hasText: 'Reception' }).click(); await p.waitForTimeout(3500)
     await p.screenshot({ path: `.shots/ui/${kind}-reception.jpg`, type: 'jpeg', quality: 85 })
