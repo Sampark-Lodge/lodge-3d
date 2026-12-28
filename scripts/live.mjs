@@ -6,7 +6,7 @@ try {
   for (const [kind, o] of [['phone', { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true }], ['desktop', { viewport: { width: 1000, height: 620 } }]]) {
     const p = await b.newPage(o), errors = [], t = Date.now()
     p.on('pageerror', (e) => errors.push(e.message)); p.on('response', (r) => r.status() >= 400 && errors.push(r.status() + ' ' + r.url()))
-    await p.goto(URL); await p.waitForFunction(() => document.querySelectorAll('#labels button, #labels *').length > 5, null, { timeout: 40000 }); console.log(kind, 'ready after', Date.now() - t, 'ms')
+    await p.goto(URL); await p.waitForFunction(() => window.lodge && document.querySelectorAll('#areas button').length === 7, null, { timeout: 40000 }); console.log(kind, 'ready after', Date.now() - t, 'ms')
     await p.waitForTimeout(2500); await p.screenshot({ path: `.shots/ui/live-${kind}.jpg`, type: 'jpeg', quality: 85, timeout: 30000 })
     await p.locator('#film').click(); await p.waitForFunction(() => document.querySelector('#big img').naturalWidth > 0, null, { timeout: 20000 }); ok(true, `${kind}: realistic picture opens`)
     await p.locator('#big button', { hasText: 'Close' }).click()

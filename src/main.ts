@@ -170,40 +170,30 @@ function openRoad(on: boolean) {
   ROAD.on = on; grown = on && calm ? 1 : 0; grow(); $('#road').hidden = on; draw()
 }
 
-// Areas, labels, card
+// Areas and their card
 let area: Area | null = null
-const labels = AREAS.map((a) => {
-  const b = document.createElement('button'); b.textContent = a.name; b.tabIndex = -1; b.onclick = () => open(a); $('#labels').append(b)
-  const n = document.createElement('button'); n.textContent = a.name; n.setAttribute('aria-pressed', 'false'); n.onclick = () => open(a); $('#areas').append(n)
-  return { a, b, n, p: at(...a.label) }
+const menu = AREAS.map((a) => {
+  const b = document.createElement('button'); b.textContent = a.name; b.setAttribute('aria-pressed', 'false'); b.onclick = () => open(a); $('#areas').append(b)
+  return { a, b }
 })
-/** Large pictures: real photos one by one, the ray-traced views as a series. */
-let series: { src: string; text: string }[] = [], shown = 0
-function showPicture(list: typeof series, i: number) {
-  series = list; shown = (i + list.length) % list.length
-  const img = $<HTMLImageElement>('#big img'); img.src = list[shown].src; img.alt = $('#big figcaption').textContent = list[shown].text
-  $('#before').hidden = $('#next').hidden = list.length < 2
+/** The ray-traced pictures, shown large one after another. */
+let shown = 0
+function showFilm(i: number) {
+  shown = (i + FILMS.length) % FILMS.length
+  const f = FILMS[shown], img = $<HTMLImageElement>('#big img'); img.src = `film/${f.id}.jpg`; img.alt = $('#big figcaption').textContent = `${f.text} (computer picture)`
   if (!$<HTMLDialogElement>('#big').open) $<HTMLDialogElement>('#big').showModal()
 }
-const films = () => FILMS.map((f) => ({ src: `film/${f.id}.jpg`, text: `${f.text} (computer picture)` }))
-$('#before').onclick = () => showPicture(series, shown - 1); $('#next').onclick = () => showPicture(series, shown + 1)
-$('#big').addEventListener('keydown', (e) => { if (series.length > 1 && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) showPicture(series, shown + (e.key === 'ArrowLeft' ? -1 : 1)) })
-$('#film').onclick = () => showPicture(films(), 0)
-$('#rendered').onclick = () => showPicture(films(), Math.max(0, FILMS.findIndex((f) => f.area === area?.id)))
+$('#before').onclick = () => showFilm(shown - 1); $('#next').onclick = () => showFilm(shown + 1)
+$('#big').addEventListener('keydown', (e) => { if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') showFilm(shown + (e.key === 'ArrowLeft' ? -1 : 1)) })
+$('#film').onclick = () => showFilm(0)
 function choose(a: Area | null) {
   area = a; openRoad(a?.id === 'parking')
   $('#turn').textContent = turning && !a ? 'Stop turning' : 'Turn slowly'
-  for (const l of labels) l.n.setAttribute('aria-pressed', String(l.a === a))
+  for (const m of menu) m.b.setAttribute('aria-pressed', String(m.a === a))
   $('#card').hidden = !a
   if (!a) return
   $('#card h2').textContent = a.name; $('#card p').textContent = a.text
-  $('#photos').hidden = !a.photos.length; $('#rendered').hidden = !FILMS.some((f) => f.area === a.id)
   $('#walk').textContent = a.id === 'parking' ? 'Walk to the parking' : 'Walk inside'
-  $('#photos').replaceChildren(...a.photos.map((id) => {
-    const b = document.createElement('button'), i = new Image(); i.src = `photos/${id}.jpg`; i.alt = `Real photo: ${a.name}`; i.loading = 'lazy'
-    b.append(i); b.onclick = () => showPicture([{ src: i.src, text: i.alt }], 0)
-    return b
-  }))
 }
 const outdoors = (a: Area) => a.id === 'garden' || a.id === 'lodging' || a.id === 'parking'
 const yard = at(-94, -16, 1)
@@ -280,18 +270,6 @@ $('#walk').onclick = () => area && startWalk(area)
 $('#exit').onclick = stopWalk
 $('#road').onclick = () => { openRoad(true); canvas.focus() }
 
-const v = new THREE.Vector3()
-function placeLabels() {
-  const lifted = !roof.visible
-  for (const l of labels) {
-    v.copy(l.p); if (!lifted && !outdoors(l.a)) v.y += 3.4
-    v.project(camera)
-    const show = (area?.id === 'parking') === (l.a.id === 'parking') && v.z < 1 && Math.abs(v.x) < 1.05 && Math.abs(v.y) < 1.05
-    l.b.style.display = show ? '' : 'none'
-    if (show) l.b.style.transform = `translate(${(v.x * 0.5 + 0.5) * innerWidth}px,${(-v.y * 0.5 + 0.5) * innerHeight}px) translate(-50%,-50%)`
-  }
-}
-
 const clock = new THREE.Clock()
 const MARBLE_ROOM = AREAS.find((a) => a.id === 'reception')!.box
 const shot = (dt: number): Shot => ({
@@ -350,7 +328,7 @@ function frame() {
     const g = renderer.getContext(); g.readPixels(0, 0, 1, 1, g.RGBA, g.UNSIGNED_BYTE, pixel)
     rest = performance.now() + Math.min(250, performance.now() - began)
   }
-  if (!walking) placeLabels()
+  if (!walking)
   if (++frames > 5 && walking) slow = dt > 0.045 ? slow + 1 : Math.max(0, slow - 0.2)
 }
 
